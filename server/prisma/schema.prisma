@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  TRIGGERED
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum Severity {
+  SEV1
+  SEV2
+  SEV3
+}
+
+model Team {
+  id               Int        @id @default(autoincrement())
+  name             String     @unique
+  rotationStart    DateTime
+  escalateAfterSec Int        @default(300)
+  members          User[]
+  services         Service[]
+  overrides        Override[]
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  name      String
+  discordId String?    @unique
+  position  Int
+  teamId    Int
+  team      Team       @relation(fields: [teamId], references: [id])
+  overrides Override[]
+  incidents Incident[]
+  events    Event[]
+}
+
+model Override {
+  id       Int      @id @default(autoincrement())
+  teamId   Int
+  userId   Int
+  startsAt DateTime
+  endsAt   DateTime
+  team     Team     @relation(fields: [teamId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+}
+
+model Service {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  teamId    Int
+  team      Team       @relation(fields: [teamId], references: [id])
+  incidents Incident[]
+}
+
+model Incident {
+  id             Int       @id @default(autoincrement())
+  title          String
+  alertName      String
+  severity       Severity
+  status         Status    @default(TRIGGERED)
+  fingerprint    String
+  // Same as fingerprint while the incident is open, null once resolved.
+  // The unique index stops two alerts arriving together from opening two incidents.
+  openKey        String?   @unique
+  serviceId      Int
+  service        Service   @relation(fields: [serviceId], references: [id])
+  ownerId        Int?
+  owner          User?     @relation(fields: [ownerId], references: [id])
+  startedAt      DateTime
+  createdAt      DateTime  @default(now())
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+  postmortem     String?
+  alerts         Alert[]
+  events         Event[]
+
+  @@index([fingerprint])
+}
+
+model Alert {
+  id         Int      @id @default(autoincrement())
+  incidentId Int
+  incident   Incident @relation(fields: [incidentId], references: [id])
+  sourceKey  String
+  firing     Boolean
+  summary    String
+  labels     Json
+  receivedAt DateTime @default(now())
+
+  @@index([incidentId])
+}
+
+model Event {
+  id         Int      @id @default(autoincrement())
+  incidentId Int
+  incident   Incident @relation(fields: [incidentId], references: [id])
+  type       String
+  message    String
+  output     String?
+  userId     Int?
+  user       User?    @relation(fields: [userId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([incidentId])
+}

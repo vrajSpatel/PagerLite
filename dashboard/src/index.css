@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Segoe UI', system-ui, sans-serif;
+  --font-mono: Consolas, 'Courier New', monospace;
+  --color-ink: #1c211d;
+  --color-muted: #5f675f;
+  --color-line: #d9dcd3;
+  --color-paper: #f5f6f1;
+  --color-lcd: #c3cfa6;
+  --color-lcd-ink: #26301a;
+  --color-sev1: #b3261e;
+  --color-sev2: #a85400;
+  --color-sev3: #4f5d6b;
+}
+
+body {
+  @apply bg-paper text-ink;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-ink;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+.button {
+  @apply rounded border border-ink bg-white px-3 py-1.5 text-sm font-semibold hover:bg-ink hover:text-white disabled:opacity-40;
+}
+
+.field {
+  @apply rounded border border-line bg-white px-2 py-1.5 text-sm;
+}
+
+.markdown h1 {
+  @apply mb-2 text-lg font-semibold;
+}
+.markdown h2 {
+  @apply mt-5 mb-1 font-semibold;
+}
+.markdown p {
+  @apply my-2;
+}
+.markdown ul {
+  @apply list-disc pl-5;
+}
+.markdown ol {
+  @apply list-decimal pl-5;
+}

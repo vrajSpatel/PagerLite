@@ -1,0 +1,22 @@
+# Short intervals so a drill takes minutes. A real setup would scrape every 15 to 60 seconds.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+rule_files:
+  - alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+scrape_configs:
+  - job_name: orders
+    static_configs:
+      - targets: ['orders:4101']
+        labels: { service: orders }
+  - job_name: payments
+    static_configs:
+      - targets: ['payments:4102']
+        labels: { service: payments }

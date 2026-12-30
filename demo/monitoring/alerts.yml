@@ -1,0 +1,26 @@
+groups:
+  - name: demo
+    rules:
+      - alert: OrdersDown
+        expr: up{job="orders"} == 0
+        for: 10s
+        labels: { severity: critical }
+        annotations:
+          summary: 'Orders API is down'
+
+      # Fires once per payment method, so one slow service sends three alerts
+      - alert: PaymentsSlow
+        expr: >
+          histogram_quantile(0.95,
+            sum by (service, instance, method, le) (rate(payment_duration_seconds_bucket[20s]))) > 0.5
+        for: 10s
+        labels: { severity: warning }
+        annotations:
+          summary: 'Payments are taking longer than half a second'
+
+      - alert: DiskFillingUp
+        expr: disk_used_ratio > 0.8
+        for: 10s
+        labels: { severity: info }
+        annotations:
+          summary: '{{ $labels.volume }} volume is over 80% full'

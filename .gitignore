@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env
+
+# personal project brief
+3 PagerLite.md

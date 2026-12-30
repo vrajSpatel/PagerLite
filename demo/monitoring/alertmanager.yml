@@ -1,0 +1,16 @@
+route:
+  receiver: pagerlite
+  group_by: [alertname, service]
+  group_wait: 1s
+  group_interval: 5s
+  # Alertmanager normally repeats every 4 hours. This is short so a drill shows the noise.
+  repeat_interval: 10s
+
+receivers:
+  - name: pagerlite
+    webhook_configs:
+      - url: http://server:4100/alerts/alertmanager
+        send_resolved: true
+        http_config:
+          authorization:
+            credentials_file: /tmp/webhook-secret

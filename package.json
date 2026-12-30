@@ -1,0 +1,23 @@
+{
+  "name": "pagerlite",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "server",
+    "dashboard",
+    "demo"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "test": "npm test -w server",
+    "build": "npm run build -w dashboard",
+    "chaos": "node demo/chaos.js",
+    "drill": "node drills/run.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1"
+  }
+}

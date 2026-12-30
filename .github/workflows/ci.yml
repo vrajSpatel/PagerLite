@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: cp .env.example .env
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npx prisma generate
+        working-directory: server
+      - run: docker compose up -d --wait postgres redis
+      - run: npm test
+
+  drill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: cp .env.example .env
+      - run: docker compose up -d --build --wait
+      - run: npm run drill
+      - if: failure()
+        run: docker compose logs
